@@ -8,7 +8,6 @@ export interface FullProfile {
   handle: string | null
   bio: string | null
   avatar_url: string | null
-  bookmarks_private?: boolean | null
   profile_private?: boolean | null
   collections_private?: boolean | null
 }

@@ -21,7 +21,6 @@ interface SettingsPanelProps {
 interface NotifPrefs {
   notify_followers: boolean
   notify_likes: boolean
-  notify_bookmarks: boolean
   notify_comments: boolean
   email_digest: boolean
   email_digest_freq: string
@@ -358,7 +357,6 @@ function NotificationsSection({ userId }: { userId: string }) {
   const [prefs, setPrefs] = useState<NotifPrefs>({
     notify_followers: true,
     notify_likes: true,
-    notify_bookmarks: true,
     notify_comments: true,
     email_digest: false,
     email_digest_freq: 'weekly',
@@ -368,7 +366,7 @@ function NotificationsSection({ userId }: { userId: string }) {
     const supabase = createClient()
     supabase
       .from('profiles')
-      .select('notify_followers, notify_likes, notify_bookmarks, notify_comments, email_opted_in, email_digest_freq')
+      .select('notify_followers, notify_likes, notify_comments, email_opted_in, email_digest_freq')
       .eq('id', userId)
       .maybeSingle()
       .then(({ data }) => {
@@ -376,7 +374,6 @@ function NotificationsSection({ userId }: { userId: string }) {
         setPrefs({
           notify_followers: data.notify_followers ?? true,
           notify_likes: data.notify_likes ?? true,
-          notify_bookmarks: data.notify_bookmarks ?? true,
           notify_comments: data.notify_comments ?? true,
           email_digest: data.email_opted_in ?? false,
           email_digest_freq: data.email_digest_freq ?? 'weekly',
@@ -415,7 +412,6 @@ function NotificationsSection({ userId }: { userId: string }) {
       <p className="font-body" style={subLabel}>In-app</p>
       <ToggleRow label="New followers" checked={prefs.notify_followers} onChange={() => toggle('notify_followers', 'notify_followers')} />
       <ToggleRow label="Likes on my recommendations" checked={prefs.notify_likes} onChange={() => toggle('notify_likes', 'notify_likes')} />
-      <ToggleRow label="Bookmarks of my recommendations" checked={prefs.notify_bookmarks} onChange={() => toggle('notify_bookmarks', 'notify_bookmarks')} />
       <ToggleRow label="Comments on my recommendations" checked={prefs.notify_comments} onChange={() => toggle('notify_comments', 'notify_comments')} />
 
       <div style={{ marginTop: '24px' }}>
@@ -448,25 +444,22 @@ function NotificationsSection({ userId }: { userId: string }) {
 }
 
 // ── Section: Privacy ──────────────────────────────────────────────────────────
-// Requires: `bookmarks_private boolean default false` on the profiles table
 
 function PrivacySection({ userId }: { userId: string }) {
   const toast = useToast()
   const [profilePrivate, setProfilePrivate] = useState(false)
-  const [bookmarksPrivate, setBookmarksPrivate] = useState(false)
   const [collectionsPrivate, setCollectionsPrivate] = useState(false)
 
   useEffect(() => {
     const supabase = createClient()
     supabase
       .from('profiles')
-      .select('profile_private, bookmarks_private, collections_private')
+      .select('profile_private, collections_private')
       .eq('id', userId)
       .maybeSingle()
       .then(({ data }) => {
         if (!data) return
         setProfilePrivate(data.profile_private ?? false)
-        setBookmarksPrivate(data.bookmarks_private ?? false)
         setCollectionsPrivate(data.collections_private ?? false)
       })
   }, [userId])
@@ -486,12 +479,6 @@ function PrivacySection({ userId }: { userId: string }) {
     void save({ profile_private: next }, () => setProfilePrivate(!next))
   }
 
-  const toggleBookmarksPrivate = () => {
-    const next = !bookmarksPrivate
-    setBookmarksPrivate(next)
-    void save({ bookmarks_private: next }, () => setBookmarksPrivate(!next))
-  }
-
   const toggleCollectionsPrivate = () => {
     const next = !collectionsPrivate
     setCollectionsPrivate(next)
@@ -507,18 +494,8 @@ function PrivacySection({ userId }: { userId: string }) {
       />
       <p className="font-body" style={{ fontSize: '12px', color: '#6b5d4f', lineHeight: '1.55', padding: '6px 0 18px' }}>
         {profilePrivate
-          ? 'Only people who follow you can see your recommendations and bookmarks.'
+          ? 'Only people who follow you can see your recommendations.'
           : 'Your profile is public. Anyone can discover your recommendations.'}
-      </p>
-      <ToggleRow
-        label="Private bookmarks"
-        checked={bookmarksPrivate}
-        onChange={toggleBookmarksPrivate}
-      />
-      <p className="font-body" style={{ fontSize: '12px', color: '#6b5d4f', lineHeight: '1.55', padding: '6px 0 18px' }}>
-        {bookmarksPrivate
-          ? 'Your Bookmarked tab is hidden from other users.'
-          : 'Your Bookmarked tab is visible on your profile.'}
       </p>
       <ToggleRow
         label="Make all collections private"

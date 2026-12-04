@@ -31,7 +31,6 @@ type EngagementCountRow = {
   id: string
   likes: { count: number }[] | null
   comments: { count: number }[] | null
-  bookmarks: { count: number }[] | null
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -49,7 +48,6 @@ export default function CategoryFeed({ category }: { category: string }) {
   const [currentUserProfile, setCurrentUserProfile] = useState<Profile | null>(null)
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({})
   const [commentCounts, setCommentCounts] = useState<Record<string, number>>({})
-  const [bookmarkCounts, setBookmarkCounts] = useState<Record<string, number>>({})
   const [userLikes, setUserLikes] = useState<Set<string>>(new Set())
   const [userBookmarks, setUserBookmarks] = useState<Set<string>>(new Set())
   const [activeTab, setActiveTab] = useState<'discovery' | 'following'>('discovery')
@@ -150,7 +148,7 @@ export default function CategoryFeed({ category }: { category: string }) {
 
       const ids = fetchedRecs.map((r) => r.id)
       const [{ data: countRows }, { data: myLikes }, { data: myBookmarks }] = await Promise.all([
-        supabase.from('recommendations').select('id, likes(count), comments(count), bookmarks(count)').in('id', ids).abortSignal(signal),
+        supabase.from('recommendations').select('id, likes(count), comments(count)').in('id', ids).abortSignal(signal),
         uid ? supabase.from('likes').select('recommendation_id').eq('user_id', uid).in('recommendation_id', ids).abortSignal(signal) : Promise.resolve({ data: [] }),
         uid ? supabase.from('bookmarks').select('recommendation_id').eq('user_id', uid).in('recommendation_id', ids).abortSignal(signal) : Promise.resolve({ data: [] }),
       ])
@@ -158,16 +156,13 @@ export default function CategoryFeed({ category }: { category: string }) {
 
       const lc: Record<string, number> = {}
       const cc: Record<string, number> = {}
-      const bc: Record<string, number> = {}
-      for (const id of ids) { lc[id] = 0; cc[id] = 0; bc[id] = 0 }
+      for (const id of ids) { lc[id] = 0; cc[id] = 0 }
       for (const row of (countRows ?? []) as EngagementCountRow[]) {
         lc[row.id] = row.likes?.[0]?.count ?? 0
         cc[row.id] = row.comments?.[0]?.count ?? 0
-        bc[row.id] = row.bookmarks?.[0]?.count ?? 0
       }
       setLikeCounts(lc)
       setCommentCounts(cc)
-      setBookmarkCounts(bc)
       setUserLikes(new Set((myLikes ?? []).map((l: { recommendation_id: string }) => l.recommendation_id)))
       setUserBookmarks(new Set((myBookmarks ?? []).map((b: { recommendation_id: string }) => b.recommendation_id)))
     } catch (err) {
@@ -249,7 +244,7 @@ export default function CategoryFeed({ category }: { category: string }) {
       }))
       const ids = newRecs.map((r) => r.id)
       const [{ data: countRows }, { data: myLikes }, { data: myBookmarks }] = await Promise.all([
-        supabase.from('recommendations').select('id, likes(count), comments(count), bookmarks(count)').in('id', ids).abortSignal(signal),
+        supabase.from('recommendations').select('id, likes(count), comments(count)').in('id', ids).abortSignal(signal),
         uid ? supabase.from('likes').select('recommendation_id').eq('user_id', uid).in('recommendation_id', ids).abortSignal(signal) : Promise.resolve({ data: [] }),
         uid ? supabase.from('bookmarks').select('recommendation_id').eq('user_id', uid).in('recommendation_id', ids).abortSignal(signal) : Promise.resolve({ data: [] }),
       ])
@@ -257,18 +252,15 @@ export default function CategoryFeed({ category }: { category: string }) {
 
       const lc: Record<string, number> = {}
       const cc: Record<string, number> = {}
-      const bc: Record<string, number> = {}
-      for (const id of ids) { lc[id] = 0; cc[id] = 0; bc[id] = 0 }
+      for (const id of ids) { lc[id] = 0; cc[id] = 0 }
       for (const row of (countRows ?? []) as EngagementCountRow[]) {
         lc[row.id] = row.likes?.[0]?.count ?? 0
         cc[row.id] = row.comments?.[0]?.count ?? 0
-        bc[row.id] = row.bookmarks?.[0]?.count ?? 0
       }
 
       setRecs(prev => [...prev, ...newRecs])
       setLikeCounts(prev => ({ ...prev, ...lc }))
       setCommentCounts(prev => ({ ...prev, ...cc }))
-      setBookmarkCounts(prev => ({ ...prev, ...bc }))
       setUserLikes(prev => {
         const next = new Set(prev)
         for (const l of (myLikes ?? []) as { recommendation_id: string }[]) next.add(l.recommendation_id)
@@ -343,21 +335,15 @@ export default function CategoryFeed({ category }: { category: string }) {
     if (activeTab === 'discovery') {
       const msPerDay = 86_400_000
       groups.sort((a, b) => {
-        const score = (g: typeof a) => {
-          const groupBookmarks = g.recommenders.reduce(
-            (sum, r) => sum + (bookmarkCounts[r.recommendation_id] ?? 0), 0)
-          return (
-            g.total_likes * 2 +
-            g.total_comments * 3 +
-            groupBookmarks * 3 +
-            10 / (1 + (Date.now() - new Date(g.most_recent_date).getTime()) / msPerDay)
-          )
-        }
+        const score = (g: typeof a) =>
+          g.total_likes * 2 +
+          g.total_comments * 3 +
+          10 / (1 + (Date.now() - new Date(g.most_recent_date).getTime()) / msPerDay)
         return score(b) - score(a)
       })
     }
     return groups
-  }, [recs, likeCounts, commentCounts, userLikes, userBookmarks, activeTab, bookmarkCounts])
+  }, [recs, likeCounts, commentCounts, userLikes, userBookmarks, activeTab])
 
   const visibleGroups = useMemo(() => {
     if (ignoredUserIds.size === 0) return groupedRecs

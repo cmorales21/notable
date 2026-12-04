@@ -137,7 +137,7 @@ export default function ProfilePage() {
       try {
         const [{ data: profileData }, { data: { user } }] = await Promise.all([
           supabase.current.from('profiles')
-            .select('id, name, handle, bio, avatar_url, bookmarks_private, profile_private, collections_private')
+            .select('id, name, handle, bio, avatar_url, profile_private, collections_private')
             .eq('handle', handle).maybeSingle(),
           supabase.current.auth.getUser(),
         ])
@@ -299,11 +299,8 @@ export default function ProfilePage() {
     if (activeTab === 'collections') return
     const gated = (profile.profile_private === true && !isOwnProfile && !isFollowing) || iBlockedThem || theyBlockedMe
     if (gated) { setRecs([]); setRecsHasMore(false); setRecsLoading(false); return }
-    // Likes are always public — no per-tab gate needed.
-    // Bookmarks are PUBLIC by default; hidden only when the owner has explicitly
-    // set bookmarks_private = true. Any other value (false, null, undefined)
-    // means "public", matching the spec and the column default.
-    if (activeTab === 'bookmarked' && !isOwnProfile && profile?.bookmarks_private === true) {
+    // Bookmarks are always private — only the owner can ever see them.
+    if (activeTab === 'bookmarked' && !isOwnProfile) {
       setActiveTab('posted')
       return
     }
@@ -695,14 +692,12 @@ export default function ProfilePage() {
 
   const filteredRecs = categoryFilter === 'all' ? recs : recs.filter(r => r.category === categoryFilter)
   const accentColor = selectedRec ? (CATEGORY_COLORS[selectedRec.category] ?? '#6b5d4f') : '#6b5d4f'
-  // Posted + Liked are always public. Bookmarked is public by default and only
-  // hidden when the owner has explicitly opted into bookmarks_private = true.
-  const showBookmarked = isOwnProfile || profile?.bookmarks_private !== true
+  // Posted + Liked are always public. Bookmarked is always private — owner only.
   const showCollections = isOwnProfile || !profile?.collections_private || isFollowing
   const tabs: TabId[] = [
     'posted',
     'liked',
-    ...(showBookmarked ? ['bookmarked' as TabId] : []),
+    ...(isOwnProfile ? ['bookmarked' as TabId] : []),
     ...(showCollections ? ['collections' as TabId] : []),
   ]
   const isPrivateAndGated = (profile?.profile_private === true && !isOwnProfile && !isFollowing && !iBlockedThem) || (theyBlockedMe && !isOwnProfile)
@@ -1086,6 +1081,29 @@ export default function ProfilePage() {
               })}
             </div>
 
+            {/* ── Bookmarked privacy reassurance (own profile only) ───── */}
+            {activeTab === 'bookmarked' && isOwnProfile && (
+              <div
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '6px',
+                  marginTop: '-8px', marginBottom: '14px',
+                  fontFamily: theme.fonts.body,
+                  fontSize: '12px',
+                  color: theme.colors.textMuted,
+                }}
+              >
+                <svg
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+                  width="11" height="11" aria-hidden
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0110 0v4" />
+                </svg>
+                <span>Only you can see these.</span>
+              </div>
+            )}
+
             {/* ── Category filter ──────────────────────────────────────── */}
             {activeTab !== 'collections' && (
               <div style={{ marginBottom: '16px' }}>
@@ -1346,17 +1364,10 @@ export default function ProfilePage() {
                   />
                 )
               ) : activeTab === 'bookmarked' ? (
-                isOwnProfile ? (
-                  <EmptyState
-                    title="No bookmarks yet"
-                    description="Save recommendations you want to revisit. You can make bookmarks private in Settings."
-                  />
-                ) : (
-                  <EmptyState
-                    title="Nothing saved yet"
-                    description={`${profile?.name ?? 'This person'} hasn't bookmarked anything yet.`}
-                  />
-                )
+                <EmptyState
+                  title="No bookmarks yet"
+                  description="Save recommendations you want to revisit. Only you can see what you bookmark."
+                />
               ) : isOwnProfile ? (
                 <EmptyState
                   title="No likes yet"

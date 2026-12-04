@@ -545,7 +545,6 @@ export function RecCardExpanded({
     <div style={{ padding: '0 16px', marginBottom: '8px' }}>
       <LoggedOutActionRow
         likeCount={likeCount}
-        bookmarkCount={0}
         commentCount={displayCommentCount}
         nextUrl={nextUrl ?? '/'}
         hasComments={displayCommentCount > 0}

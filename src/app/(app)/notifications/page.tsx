@@ -33,7 +33,7 @@ function TypeIcon({ type }: { type: NotifType }) {
   const w = { fill: 'none', stroke, strokeWidth: '1.8', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, width: size, height: size }
   if (type === 'follow' || type === 'follow_request' || type === 'follow_request_accepted') return <svg viewBox="0 0 24 24" {...w}><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
   if (type === 'like' || type === 'collection_like') return <svg viewBox="0 0 24 24" {...w}><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
-  if (type === 'bookmark' || type === 'collection_bookmark') return <svg viewBox="0 0 24 24" {...w}><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+  if (type === 'collection_bookmark') return <svg viewBox="0 0 24 24" {...w}><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
   if (type === 'comment') return <svg viewBox="0 0 24 24" {...w}><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
   return <svg viewBox="0 0 24 24" {...w}><circle cx="12" cy="12" r="10"/><path d="M12 8h.01M12 12v4"/></svg>
 }
@@ -155,8 +155,8 @@ export default function NotificationsPage() {
           await supabase.from('notifications').update({ read: true }).eq('id', newRow.id)
 
           setNotifications(prev => {
-            // For likes/bookmarks on the same rec or collection, merge into the existing group
-            if ((row.type === 'like' || row.type === 'bookmark') && row.rec_id) {
+            // For likes on the same rec, or likes/saves on the same collection, merge into the existing group
+            if (row.type === 'like' && row.rec_id) {
               const existingIdx = prev.findIndex(n => n.type === row.type && n.rec_id === row.rec_id)
               if (existingIdx >= 0) {
                 const updated = [...prev]
@@ -172,7 +172,7 @@ export default function NotificationsPage() {
                 return updated
               }
             }
-            const groupKey = (row.type === 'like' || row.type === 'bookmark') && row.rec_id
+            const groupKey = row.type === 'like' && row.rec_id
               ? `${row.type}:${row.rec_id}`
               : (row.type === 'collection_like' || row.type === 'collection_bookmark') && row.collection_id
                 ? `${row.type}:${row.collection_id}`

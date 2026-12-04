@@ -5,7 +5,6 @@ export type NotifType =
   | 'follow_request'
   | 'follow_request_accepted'
   | 'like'
-  | 'bookmark'
   | 'comment'
   | 'mention'
   | 'collection_like'
@@ -58,7 +57,7 @@ export function groupNotifications(rows: RawNotif[]): GroupedNotif[] {
   const map = new Map<string, GroupedNotif>()
   for (const row of rows) {
     const key =
-      (row.type === 'like' || row.type === 'bookmark') && row.rec_id
+      row.type === 'like' && row.rec_id
         ? `${row.type}:${row.rec_id}`
         : (row.type === 'collection_like' || row.type === 'collection_bookmark') && row.collection_id
           ? `${row.type}:${row.collection_id}`
@@ -98,7 +97,6 @@ export function getNotifText(n: GroupedNotif): string {
     case 'follow_request':          return `${name} wants to follow you`
     case 'follow_request_accepted': return `${name} accepted your follow request`
     case 'like':                    return `${name}${suffix} liked your recommendation`
-    case 'bookmark':                return `${name}${suffix} bookmarked your recommendation`
     case 'comment':                 return `${name} commented on your recommendation`
     case 'mention':                 return `${name} mentioned you in a recommendation`
     case 'collection_like':         return n.collection ? `${name}${suffix} liked "${n.collection.name}"` : `${name}${suffix} liked your collection`

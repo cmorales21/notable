@@ -154,10 +154,9 @@ function PillButton({
 }
 
 export function LoggedOutActionRow({
-  likeCount, bookmarkCount, commentCount, nextUrl, hasComments,
+  likeCount, commentCount, nextUrl, hasComments,
 }: {
   likeCount: number
-  bookmarkCount: number
   commentCount: number
   nextUrl: string
   hasComments: boolean
@@ -183,7 +182,7 @@ export function LoggedOutActionRow({
               <path d="M5 3h14a1 1 0 011 1v17l-8-4-8 4V4a1 1 0 011-1z" />
             </svg>
           }
-          label={bookmarkCount > 0 ? `${bookmarkCount} saved` : 'Save'}
+          label="Save"
         />
         <PillButton
           onClick={() => setTrigger('comment')}
