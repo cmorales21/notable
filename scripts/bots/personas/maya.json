@@ -1,0 +1,19 @@
+{
+  "name": "Maya Okafor",
+  "handle": "mayalistens",
+  "email": "maya@bots.notable.test",
+  "bio": "Sound engineer. I listen for the room as much as the song.",
+  "avatarColor": "#4aad4e",
+  "posts": [
+    { "category": "music", "title": "Con Todo El Mundo", "creator": "Khruangbin", "words": "The bass and drums barely move, and that's the point. Put it on when you're cooking for friends." },
+    { "category": "music", "title": "Journey in Satchidananda", "creator": "Alice Coltrane", "words": "The harp sounds like water running uphill. Listen with the lights off." },
+    { "category": "music", "title": "Dragon New Mountain I Believe in You", "creator": "Big Thief", "words": "Twenty songs that sound like they were recorded in four different houses, because they were. Messy in the best way." },
+    { "category": "music", "title": "Space 1.8", "creator": "Nala Sinephro", "words": "Ambient jazz that never gets in your way. My go-to for long, quiet work." },
+    { "category": "music", "title": "Sunday at the Village Vanguard", "creator": "Bill Evans Trio", "words": "You can hear the glasses clinking in the background. The best-sounding room in jazz." },
+    { "category": "music", "title": "Vulture Prince", "creator": "Arooj Aftab", "words": "Slow, sad and very beautiful. Start with \"Mohabbat\"." },
+    { "category": "podcasts", "title": "Song Exploder", "creator": "Hrishikesh Hirway", "words": "Musicians take one song apart, track by track. Ruined casual listening for me, happily." },
+    { "category": "podcasts", "title": "Heavyweight", "creator": "Jonathan Goldstein", "words": "Nothing to do with music, but the editing is pure rhythm. Every episode lands." },
+    { "category": "books", "title": "Just Kids", "creator": "Patti Smith", "words": "New York, being broke, and making art anyway. Read it in two sittings." },
+    { "category": "movies", "title": "Sound of Metal", "creator": "Darius Marder", "words": "Watch it with good headphones. The sound design puts you inside his head." }
+  ]
+}

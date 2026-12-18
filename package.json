@@ -12,7 +12,10 @@
     "seed:music": "npx tsx scripts/seed/seed-music.ts",
     "seed:podcasts": "npx tsx scripts/seed/seed-podcasts.ts",
     "seed:carlos": "npx tsx scripts/seed/seed-carlos-list.ts",
-    "seed:all": "npx tsx scripts/seed/run-all.ts"
+    "seed:all": "npx tsx scripts/seed/run-all.ts",
+    "bots:create": "npx tsx scripts/bots/create-persona.ts",
+    "bots:preview-delete": "npx tsx scripts/bots/preview-delete.ts",
+    "bots:delete": "npx tsx scripts/bots/delete.ts"
   },
   "dependencies": {
     "@sentry/nextjs": "^10.63.0",
