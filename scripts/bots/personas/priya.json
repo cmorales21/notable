@@ -1,0 +1,64 @@
+{
+  "name": "Priya Nair",
+  "handle": "priyaturnspages",
+  "email": "priya@bots.notable.test",
+  "bio": "Reads the scary ones with the lights on.",
+  "avatarColor": "#2f3e6b",
+  "private": true,
+  "posts": [
+    {
+      "category": "books",
+      "title": "We Have Always Lived in the Castle",
+      "creator": "Shirley Jackson",
+      "words": "The most charming narrator you will ever be afraid of."
+    },
+    {
+      "category": "books",
+      "title": "Mexican Gothic",
+      "creator": "Silvia Moreno-Garcia",
+      "words": "I picked this up for the cover and stayed for the house. It starts as an almost polite drawing-room novel, a socialite sent to check on her cousin, and then the walls start, quite literally, to breathe. Read it in October if you can wait. I couldn't."
+    },
+    {
+      "category": "books",
+      "title": "In the Woods",
+      "creator": "Tana French",
+      "words": "Don't expect the mystery to be solved the way you want. Expect to think about it for a week."
+    },
+    {
+      "category": "books",
+      "title": "Eileen",
+      "creator": "Ottessa Moshfegh",
+      "words": "Grim, funny, and I mean both as compliments."
+    },
+    {
+      "category": "books",
+      "title": "11/22/63",
+      "creator": "Stephen King",
+      "words": "If you've avoided Stephen King because you think it's all clowns and haunted hotels, start here. It's a time-travel story, a love story, and a very patient book about how the past pushes back. 850 pages and I was sad when it ended."
+    },
+    {
+      "category": "movies",
+      "title": "My Mister",
+      "type": "tv",
+      "words": "The quietest show I've ever cried at. Give it three episodes."
+    },
+    {
+      "category": "movies",
+      "title": "Crash Landing on You",
+      "type": "tv",
+      "words": "Ridiculous premise. Perfect execution. Don't fight it."
+    },
+    {
+      "category": "movies",
+      "title": "Love Is Blind",
+      "type": "tv",
+      "words": "I will not be taking questions."
+    },
+    {
+      "category": "movies",
+      "title": "The Traitors (US)",
+      "type": "tv",
+      "words": "Better strategy than most thrillers I read this year."
+    }
+  ]
+}

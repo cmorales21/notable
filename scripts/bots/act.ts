@@ -7,9 +7,10 @@
 // notifications, comment notifications, etc.
 //
 // Supported actions:
-//   { persona, action: "follow",  targetHandle }
-//   { persona, action: "heart",   postId }
-//   { persona, action: "comment", postId, text }
+//   { persona, action: "follow",          targetHandle }
+//   { persona, action: "heart",           postId }
+//   { persona, action: "comment",         postId, text }
+//   { persona, action: "approve-follow",  requesterHandle }  // private personas
 //
 // Safety rails:
 //   - Refuses any persona whose email isn't @bots.notable.test.
@@ -32,10 +33,11 @@ import {
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
-type FollowAction  = { persona: string; action: 'follow';  targetHandle: string }
-type HeartAction   = { persona: string; action: 'heart';   postId: string }
-type CommentAction = { persona: string; action: 'comment'; postId: string; text: string }
-type Action = FollowAction | HeartAction | CommentAction
+type FollowAction        = { persona: string; action: 'follow';          targetHandle: string }
+type HeartAction         = { persona: string; action: 'heart';           postId: string }
+type CommentAction       = { persona: string; action: 'comment';         postId: string; text: string }
+type ApproveFollowAction = { persona: string; action: 'approve-follow';  requesterHandle: string }
+type Action = FollowAction | HeartAction | CommentAction | ApproveFollowAction
 
 interface PersonaFile {
   name: string
@@ -64,7 +66,7 @@ function loadActions(path: string): Action[] {
   for (const [i, a] of raw.actions.entries()) {
     if (!a || typeof a !== 'object') throw new Error(`Action #${i + 1}: must be an object`)
     if (typeof a.persona !== 'string') throw new Error(`Action #${i + 1}: missing "persona"`)
-    if (!['follow', 'heart', 'comment'].includes(a.action)) {
+    if (!['follow', 'heart', 'comment', 'approve-follow'].includes(a.action)) {
       throw new Error(`Action #${i + 1}: unsupported action "${(a as Action).action}"`)
     }
   }
@@ -114,10 +116,11 @@ async function recById(client: SupabaseClient, id: string): Promise<RecRow | nul
 // ── Per-action planners ──────────────────────────────────────────────────────
 
 type Plan =
-  | { kind: 'follow';   targetId: string;  targetHandle: string;  wouldBePending: boolean; alreadyFollowing: boolean }
-  | { kind: 'heart';    postId: string;    postTitle: string;     alreadyHearted: boolean; isOwnPost: boolean }
-  | { kind: 'comment';  postId: string;    postTitle: string;     text: string; duplicate: boolean; isOwnPost: boolean }
-  | { kind: 'error';    message: string }
+  | { kind: 'follow';          targetId: string;    targetHandle: string;  wouldBePending: boolean; alreadyFollowing: boolean }
+  | { kind: 'heart';           postId: string;      postTitle: string;     alreadyHearted: boolean; isOwnPost: boolean }
+  | { kind: 'comment';         postId: string;      postTitle: string;     text: string; duplicate: boolean; isOwnPost: boolean }
+  | { kind: 'approve-follow';  rowId: string;       requesterHandle: string; alreadyAccepted: boolean }
+  | { kind: 'error';           message: string }
 
 async function planFollow(bot: SupabaseClient, botUserId: string, a: FollowAction): Promise<Plan> {
   const target = await profileByHandle(bot, a.targetHandle)
@@ -155,6 +158,28 @@ async function planHeart(bot: SupabaseClient, botUserId: string, a: HeartAction)
   if (error) throw new Error(`likes lookup: ${error.message}`)
 
   return { kind: 'heart', postId: rec.id, postTitle: rec.title, alreadyHearted: !!existing, isOwnPost: false }
+}
+
+async function planApproveFollow(bot: SupabaseClient, botUserId: string, a: ApproveFollowAction): Promise<Plan> {
+  const requester = await profileByHandle(bot, a.requesterHandle)
+  if (!requester) return { kind: 'error', message: `No profile with handle @${a.requesterHandle}` }
+  if (requester.id === botUserId) return { kind: 'error', message: `@${a.requesterHandle} is the actor itself — refusing self-approve` }
+
+  const { data: row, error } = await bot
+    .from('follows')
+    .select('id, status')
+    .eq('follower_id', requester.id)
+    .eq('following_id', botUserId)
+    .maybeSingle()
+  if (error) throw new Error(`follows lookup: ${error.message}`)
+  if (!row) return { kind: 'error', message: `No pending follow from @${a.requesterHandle} to approve` }
+
+  return {
+    kind: 'approve-follow',
+    rowId: row.id as string,
+    requesterHandle: requester.handle ?? a.requesterHandle,
+    alreadyAccepted: (row.status as string) === 'accepted',
+  }
 }
 
 async function planComment(bot: SupabaseClient, botUserId: string, a: CommentAction): Promise<Plan> {
@@ -196,6 +221,16 @@ async function doHeart(bot: SupabaseClient, botUserId: string, plan: Extract<Pla
   const { error } = await bot.from('likes').insert({ user_id: botUserId, recommendation_id: plan.postId })
   if (error) return { ok: false, note: `likes insert: ${error.message}` }
   return { ok: true, note: 'hearted' }
+}
+
+async function doApproveFollow(bot: SupabaseClient, plan: Extract<Plan, { kind: 'approve-follow' }>): Promise<Result> {
+  if (plan.alreadyAccepted) return { ok: true, note: 'follow already accepted — skipped' }
+  const { error } = await bot
+    .from('follows')
+    .update({ status: 'accepted' })
+    .eq('id', plan.rowId)
+  if (error) return { ok: false, note: `follows update: ${error.message}` }
+  return { ok: true, note: `approved @${plan.requesterHandle}'s follow request` }
 }
 
 async function doComment(bot: SupabaseClient, botUserId: string, plan: Extract<Plan, { kind: 'comment' }>): Promise<Result> {
@@ -279,9 +314,10 @@ async function main() {
     const label = `@${persona.handle}`
     let plan: Plan
     try {
-      if (action.action === 'follow')       plan = await planFollow(sess.bot, sess.botUserId, action)
-      else if (action.action === 'heart')   plan = await planHeart(sess.bot, sess.botUserId, action)
-      else /* comment */                    plan = await planComment(sess.bot, sess.botUserId, action)
+      if (action.action === 'follow')                plan = await planFollow(sess.bot, sess.botUserId, action)
+      else if (action.action === 'heart')            plan = await planHeart(sess.bot, sess.botUserId, action)
+      else if (action.action === 'approve-follow')   plan = await planApproveFollow(sess.bot, sess.botUserId, action)
+      else /* comment */                             plan = await planComment(sess.bot, sess.botUserId, action)
     } catch (err) {
       plan = { kind: 'error', message: (err as Error).message }
     }
@@ -297,6 +333,9 @@ async function main() {
     } else if (plan.kind === 'heart') {
       const note = plan.alreadyHearted ? ' (already hearted — will skip)' : ''
       console.log(`  ${n}. ${label} will heart "${plan.postTitle}"${note}`)
+    } else if (plan.kind === 'approve-follow') {
+      const note = plan.alreadyAccepted ? ' (already accepted — will skip)' : ''
+      console.log(`  ${n}. ${label} will approve @${plan.requesterHandle}'s follow request${note}`)
     } else {
       const note = plan.duplicate ? ' (identical comment already exists — will skip)' : ''
       const own  = plan.isOwnPost ? ' (own post — allowed)' : ''
@@ -335,6 +374,8 @@ async function main() {
       result = await doFollow(sess.bot, sess.botUserId, plan)
     } else if (plan.kind === 'heart') {
       result = await doHeart(sess.bot, sess.botUserId, plan)
+    } else if (plan.kind === 'approve-follow') {
+      result = await doApproveFollow(sess.bot, plan)
     } else {
       result = await doComment(sess.bot, sess.botUserId, plan)
     }

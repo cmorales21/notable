@@ -1,0 +1,70 @@
+{
+  "name": "Daniel Reyes",
+  "handle": "danieleats",
+  "email": "daniel@bots.notable.test",
+  "bio": "will eat anywhere once. twice if its good",
+  "avatarColor": "#c4623a",
+  "private": false,
+  "posts": [
+    {
+      "category": "restaurants",
+      "title": "Cote",
+      "location": "Flatiron, New York",
+      "website": "https://www.cotekoreansteakhouse.com/",
+      "words": "go with people who dont mind sharing. the butchers feast is the move and the egg souffle thing that comes with it is stupid good"
+    },
+    {
+      "category": "restaurants",
+      "title": "Win Son",
+      "location": "Williamsburg, Brooklyn, New York",
+      "website": "https://winsonbrooklyn.com/restaurant",
+      "words": "flys head. order the flys head (its pork and chives dont worry)"
+    },
+    {
+      "category": "restaurants",
+      "title": "Superiority Burger",
+      "location": "East Village, New York",
+      "website": "https://www.superiorityburger.com/",
+      "words": "vegetarian burger place that made me stop caring that its vegetarian. get the burnt broccoli salad too trust"
+    },
+    {
+      "category": "restaurants",
+      "title": "The Four Horsemen",
+      "location": "Williamsburg, Brooklyn, New York",
+      "website": "https://www.fourhorsemenbk.com/",
+      "words": "natural wine small plates all that. i was ready to roll my eyes and then i absolutley didnt. sit at the bar"
+    },
+    {
+      "category": "restaurants",
+      "title": "Golden Diner",
+      "location": "Chinatown, New York",
+      "website": "https://www.goldendinerny.com/",
+      "words": "honey butter pancakes. thats the review"
+    },
+    {
+      "category": "music",
+      "title": "The Black Parade",
+      "creator": "My Chemical Romance",
+      "words": ""
+    },
+    {
+      "category": "music",
+      "title": "The Devil and God Are Raging Inside Me",
+      "creator": "Brand New",
+      "words": "18 year old me is still not ok about this album and honestly 30 something me isnt either"
+    },
+    {
+      "category": "podcasts",
+      "title": "F1: Beyond the Grid",
+      "creator": "Formula 1",
+      "words": "best f1 podcast for the long interviews, drivers actually talk instead of doing the pr voice"
+    },
+    {
+      "category": "movies",
+      "title": "Rush",
+      "creator": "Ron Howard",
+      "year": 2013,
+      "words": "even if you dont care about racing. hunt vs lauda. thats the movie"
+    }
+  ]
+}

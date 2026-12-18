@@ -1,0 +1,68 @@
+{
+  "name": "Oliver Hart",
+  "handle": "oliverwatches",
+  "email": "oliver@bots.notable.test",
+  "bio": "Films with explosions, telly with sheds. Both are art.",
+  "avatarColor": "#5b6b73",
+  "private": false,
+  "posts": [
+    {
+      "category": "movies",
+      "title": "Mad Max: Fury Road",
+      "year": 2015,
+      "words": "Two hours of one car chase. Proper cinema."
+    },
+    {
+      "category": "movies",
+      "title": "John Wick: Chapter 4",
+      "year": 2023,
+      "words": "Nearly three hours. Didn't check my phone once. The staircase bit alone."
+    },
+    {
+      "category": "movies",
+      "title": "Perfect Blue",
+      "year": 1997,
+      "words": "Watched it at 2am. Mistake. Brilliant mistake."
+    },
+    {
+      "category": "movies",
+      "title": "Your Name",
+      "year": 2016,
+      "words": "Cried at a cartoon. Tell no one."
+    },
+    {
+      "category": "movies",
+      "title": "Detectorists",
+      "type": "tv",
+      "words": "Two blokes in a field with metal detectors. Best thing the BBC's made this centuary, I'll fight you on it."
+    },
+    {
+      "category": "movies",
+      "title": "Slow Horses",
+      "type": "tv",
+      "words": "Gary Oldman being disgusting and brilliant. Proper telly."
+    },
+    {
+      "category": "restaurants",
+      "title": "Barshu",
+      "location": "Soho, London",
+      "website": "https://barshurestaurant.co.uk/",
+      "words": "Dan dan noodles and the fish in chilli oil. Your lips will go numb, that's the point."
+    },
+    {
+      "category": "restaurants",
+      "title": "Mangal 2",
+      "location": "Dalston, London",
+      "website": "https://www.mangal2.com/",
+      "words": "Charcoal. Lamb. Go."
+    },
+    {
+      "category": "restaurants",
+      "title": "Kiln",
+      "location": "Soho, London",
+      "website": "https://kilnsoho.com/",
+      "coverUrl": "https://kilnsoho.com/src/img/kiln_logotype_blk.png",
+      "words": "Sit at the counter, watch the grill, order more than you think. Queue's worth it."
+    }
+  ]
+}

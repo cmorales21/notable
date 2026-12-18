@@ -12,5 +12,5 @@ The project docs are the source of truth for product facts. If this file contrad
 
 - **Likes are hearts.** The old 👌 "three-finger like" is retired; don't reintroduce it.
 - **Bookmarks are always private.** There is no public/private toggle and no bookmark notifications.
-- **Four categories are live:** Books, Movies & TV, Music, Podcasts. Restaurants is paused — keep the code/types but don't surface it in new UI.
+- **Five categories are live:** Books, Movies & TV, Music, Restaurants, Podcasts. Restaurants have no Google-Maps search — a user adds one by pasting the restaurant's website link; PostModal pulls the title + og:image via `/api/search/extract-url` and writes the recommendation with `item_id: null` (restaurants don't live in the shared `items` catalog).
 - **Palette:** the light linen theme in `src/app/lib/theme.ts` is the only palette. Pull colors from there, not from ad-hoc hex values.
