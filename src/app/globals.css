@@ -283,6 +283,17 @@ body {
 .profile-link { transition: opacity 0.15s; }
 .profile-link:hover { opacity: 0.8; }
 
+/* ─── Public rec header responsive (logged-out /rec/[id]) ───────────── */
+.public-header-actions { gap: 10px; }
+.public-header-signin  { padding: 6px 10px; }
+.public-header-join-long { display: inline; }
+
+@media (max-width: 419px) {
+  .public-header-actions   { gap: 4px; }
+  .public-header-signin    { padding: 6px; }
+  .public-header-join-long { display: none; }
+}
+
 /* ─── Feed infinite-scroll spinner ──────────────────────────────────── */
 @keyframes spin {
   to { transform: rotate(360deg); }

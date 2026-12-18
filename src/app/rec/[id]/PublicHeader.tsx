@@ -32,21 +32,23 @@ export function PublicHeader({ nextUrl }: { nextUrl: string }) {
           textTransform: 'uppercase',
           textDecoration: 'none',
           lineHeight: 1,
+          flexShrink: 0,
         }}
       >
         NOTABLE
       </Link>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <div className="public-header-actions" style={{ display: 'flex', alignItems: 'center' }}>
         <Link
           href={`/login?next=${encoded}`}
-          className="font-body"
+          className="font-body public-header-signin"
           style={{
             fontSize: '13px',
             fontWeight: 500,
             color: theme.colors.textPrimary,
             textDecoration: 'none',
-            padding: '6px 10px',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
           }}
         >
           Sign in
@@ -62,9 +64,11 @@ export function PublicHeader({ nextUrl }: { nextUrl: string }) {
             background: theme.categoryColors.books,
             color: '#ffffff',
             textDecoration: 'none',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
           }}
         >
-          Join Notable
+          Join<span className="public-header-join-long">&nbsp;Notable</span>
         </Link>
       </div>
     </header>
