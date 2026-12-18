@@ -1031,7 +1031,7 @@ export default function PostModal({ onClose }: { onClose: () => void }) {
                   fontSize: '13px', color: '#33261a', lineHeight: 1.5,
                 }}
               >
-                Restaurant search is coming soon. Add it yourself with a name and photo.
+                Restaurant search is coming soon. Share the link or add a photo.
               </div>
             )}
 
