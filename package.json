@@ -14,6 +14,7 @@
     "seed:carlos": "npx tsx scripts/seed/seed-carlos-list.ts",
     "seed:all": "npx tsx scripts/seed/run-all.ts",
     "bots:create": "npx tsx scripts/bots/create-persona.ts",
+    "bots:act": "npx tsx scripts/bots/act.ts",
     "bots:preview-delete": "npx tsx scripts/bots/preview-delete.ts",
     "bots:delete": "npx tsx scripts/bots/delete.ts"
   },

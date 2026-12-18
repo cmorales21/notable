@@ -1,0 +1,13 @@
+{
+  "note": "Maya introduces herself — follows Carlos, then hearts 6 posts that match her taste (music/film-score/soul recorded in a real room, plus 2 films about making art).",
+  "actions": [
+    { "persona": "maya", "action": "follow", "targetHandle": "carlos" },
+
+    { "persona": "maya", "action": "heart", "postId": "1b12c6e7-7f1e-47bd-bff2-21ffceb5cd50", "_label": "Miles Davis — A Tribute to Jack Johnson" },
+    { "persona": "maya", "action": "heart", "postId": "5f9eac40-91b9-48f1-a2f3-36ea262f7fab", "_label": "Tiene Sabor (feat. Omara Portuondo)" },
+    { "persona": "maya", "action": "heart", "postId": "4a43db7c-6c28-427e-9cd3-6b663473fff2", "_label": "Yumeji's Theme (In the Mood for Love) — Shigeru Umebayashi" },
+    { "persona": "maya", "action": "heart", "postId": "6c207530-1f3f-472d-b219-b349ec3242e4", "_label": "Wild Honey — The Beach Boys" },
+    { "persona": "maya", "action": "heart", "postId": "30d29d6c-c95c-4d16-88fb-e3eaf209c731", "_label": "The Ballad of Wallis Island (2025)" },
+    { "persona": "maya", "action": "heart", "postId": "5dbb61b4-983a-4b71-b8f1-aefe1e1ca7cc", "_label": "A Poet (2025)" }
+  ]
+}
